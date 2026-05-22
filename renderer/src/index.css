@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Large buttons for touch screens */
+@layer components {
+  .btn-large {
+    @apply px-6 py-4 text-lg font-semibold rounded-lg shadow-md 
+           transition-all duration-200 
+           active:scale-95 cursor-pointer;
+  }
+  
+  .btn-primary {
+    @apply bg-green-600 text-white hover:bg-green-700;
+  }
+  
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700;
+  }
+  
+  .btn-warning {
+    @apply bg-yellow-500 text-white hover:bg-yellow-600;
+  }
+  
+  /* Alert for critical values (fever, BP) */
+  .alert-critical {
+    @apply bg-red-100 border-l-4 border-red-600 text-red-800 p-4 my-2;
+  }
+  
+  /* USB missing alert */
+  .alert-usb-missing {
+    @apply bg-yellow-50 border-l-4 border-yellow-500 text-yellow-800 p-4 my-2;
+  }
+}
+
+/* Power-loss safe input - saves on every keystroke */
+input, textarea, select {
+  @apply border rounded px-3 py-2 w-full;
+}
+
+/* Large font for Liberian users */
+body {
+  @apply text-base;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Print styles for receipts */
+@media print {
+  .no-print {
+    display: none;
+  }
+  
+  .print-only {
+    display: block;
+  }
+}
