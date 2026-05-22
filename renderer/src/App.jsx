@@ -1,33 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import LoginScreen from './components/login/LoginScreen';
+import PatientRegistration from './components/records/PatientRegistration';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState(null);
+  const [activeTab, setActiveTab] = useState('register');
   const [apiStatus, setApiStatus] = useState('checking');
 
   useEffect(() => {
-    // Check if API is available
     const checkApi = async () => {
       if (window.api && window.api.db) {
-        console.log('✅ API is available');
-        setApiStatus('ready');
-        
-        // Test database connection
         try {
-          const result = await window.api.db.query('SELECT COUNT(*) as count FROM users');
-          console.log('Database test result:', result);
+          await window.api.db.query('SELECT COUNT(*) as count FROM users');
           setApiStatus('connected');
         } catch (err) {
-          console.error('Database test failed:', err);
           setApiStatus('db_error');
         }
       } else {
-        console.error('❌ API not available. window.api =', window.api);
         setApiStatus('unavailable');
       }
     };
-    
     checkApi();
   }, []);
 
@@ -44,19 +37,15 @@ function App() {
     setIsAuthenticated(false);
   };
 
-  if (apiStatus !== 'connected' && apiStatus !== 'ready') {
+  if (apiStatus !== 'connected') {
     return (
       <div className="min-h-screen bg-red-100 flex items-center justify-center p-4">
         <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-8 text-center">
           <div className="text-5xl mb-4">⚠️</div>
           <h1 className="text-xl font-bold text-red-800 mb-4">System Not Ready</h1>
-          <p className="text-gray-700 mb-2">Status: {apiStatus}</p>
-          <p className="text-sm text-gray-500">Please restart the application.</p>
-          <button 
-            onClick={() => window.location.reload()}
-            className="mt-4 bg-blue-600 text-white px-4 py-2 rounded"
-          >
-            Reload Page
+          <p>Status: {apiStatus}</p>
+          <button onClick={() => window.location.reload()} className="mt-4 bg-blue-600 text-white px-4 py-2 rounded">
+            Reload
           </button>
         </div>
       </div>
@@ -69,34 +58,70 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <div className="bg-liberia-blue text-white p-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold">🇱🇷 LHCMS - Liberia Hospital & Clinic System</h1>
-        <div className="flex items-center gap-4">
-          <span className="text-sm">Welcome, {user?.full_name || user?.username}</span>
-          <button 
-            onClick={handleLogout}
-            className="bg-red-600 px-4 py-2 rounded text-sm hover:bg-red-700"
-          >
+      {/* Header */}
+      <div className="bg-liberia-blue text-white p-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-xl font-bold">🇱🇷 LHCMS - Liberia Hospital & Clinic System</h1>
+            <p className="text-sm opacity-90">Welcome, {user?.full_name || user?.username} ({user?.role})</p>
+          </div>
+          <button onClick={handleLogout} className="bg-red-600 px-4 py-2 rounded hover:bg-red-700">
             Logout
           </button>
         </div>
       </div>
+      
+      {/* Tabs */}
+      <div className="bg-white border-b px-6">
+        <div className="flex gap-4">
+          <button
+            onClick={() => setActiveTab('register')}
+            className={`px-4 py-3 font-semibold ${activeTab === 'register' ? 'border-b-2 border-liberia-blue text-liberia-blue' : 'text-gray-500'}`}
+          >
+            📝 Register Patient
+          </button>
+          <button
+            onClick={() => setActiveTab('search')}
+            className={`px-4 py-3 font-semibold ${activeTab === 'search' ? 'border-b-2 border-liberia-blue text-liberia-blue' : 'text-gray-500'}`}
+          >
+            🔍 Search Patients
+          </button>
+          <button
+            onClick={() => setActiveTab('dashboard')}
+            className={`px-4 py-3 font-semibold ${activeTab === 'dashboard' ? 'border-b-2 border-liberia-blue text-liberia-blue' : 'text-gray-500'}`}
+          >
+            📊 Dashboard
+          </button>
+        </div>
+      </div>
+      
+      {/* Content */}
       <div className="p-6">
-        <div className="bg-green-100 border-l-4 border-green-500 p-4 mb-4">
-          <p className="text-green-800">
-            ✅ <strong>Phase 0 Complete!</strong> Database connected. 
-            Ready for Phase 1.
-          </p>
-        </div>
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-lg font-bold mb-4">System Status</h2>
-          <ul className="space-y-2">
-            <li>✅ API Connected: {apiStatus}</li>
-            <li>✅ SQLite Database: Connected (sql.js)</li>
-            <li>✅ USB Backup: Monitoring</li>
-            <li>✅ Audit Log: Active</li>
-          </ul>
-        </div>
+        {activeTab === 'register' && <PatientRegistration />}
+        {activeTab === 'search' && (
+          <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">
+            🔍 Patient Search - Coming in Phase 2B
+          </div>
+        )}
+        {activeTab === 'dashboard' && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold mb-4">System Dashboard</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-green-100 p-4 rounded">
+                <div className="text-2xl font-bold">✅</div>
+                <div>API Connected</div>
+              </div>
+              <div className="bg-blue-100 p-4 rounded">
+                <div className="text-2xl font-bold">💾</div>
+                <div>SQLite Database Active</div>
+              </div>
+              <div className="bg-yellow-100 p-4 rounded">
+                <div className="text-2xl font-bold">🔌</div>
+                <div>USB Backup Monitoring</div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
